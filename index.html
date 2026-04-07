@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Card Tap Challenge</title>
+  <style>
+    :root{
+      --bg1:#2b50c7;
+      --bg2:#3b82f6;
+      --bg3:#2563eb;
+      --silver:#d6dde8;
+      --silver-dark:#9aa8bb;
+      --gold:#fbbf24;
+      --panel:rgba(255,255,255,.12);
+      --text:#f8fbff;
+      --shadow:0 18px 40px rgba(0,0,0,.25);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,.15), transparent 35%),
+        linear-gradient(160deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+    }
+
+    .app{
+      max-width:900px;
+      margin:0 auto;
+      padding:14px 12px 24px;
+    }
+
+    .header{
+      text-align:center;
+      padding:10px 8px 12px;
+    }
+
+    h1{
+      margin:0 0 8px;
+      font-size:clamp(1.9rem, 4vw, 2.8rem);
+      line-height:1.1;
+      text-shadow:0 2px 12px rgba(0,0,0,.18);
+      letter-spacing:.4px;
+    }
+
+    .bolt{
+      display:inline-block;
+      color:var(--silver);
+      font-weight:900;
+      text-shadow:0 0 8px rgba(255,255,255,.2);
+      transform:translateY(-1px);
+      margin:0 10px;
+    }
+
+    .sub{
+      max-width:720px;
+      margin:0 auto 10px;
+      color:#eef5ff;
+      font-size:1rem;
+      line-height:1.45;
+    }
+
+    .panel{
+      background:var(--panel);
+      border:1px solid rgba(255,255,255,.15);
+      border-radius:22px;
+      padding:16px;
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(4px);
+    }
+
+    .bar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+
+    .stats{
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+      font-weight:700;
+      font-size:1rem;
+    }
+
+    .stat-pill{
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:999px;
+      padding:8px 12px;
+    }
+
+    .buttons{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      border:none;
+      border-radius:14px;
+      padding:12px 16px;
+      font-size:1rem;
+      font-weight:800;
+      cursor:pointer;
+      box-shadow:0 10px 20px rgba(0,0,0,.22);
+      transition:transform .15s ease, opacity .15s ease;
+    }
+    button:hover{transform:translateY(-1px)}
+    button:active{transform:translateY(1px)}
+    .primary{background:linear-gradient(135deg,#fde68a,#fbbf24); color:#111827}
+    .secondary{background:linear-gradient(135deg,#e5ecf4,#b5c1d3); color:#1f2937}
+    .danger{background:linear-gradient(135deg,#fecaca,#f87171); color:#111827}
+
+    .notice{
+      min-height:30px;
+      text-align:center;
+      font-weight:700;
+      margin:8px 0 14px;
+      color:#f8fbff;
+    }
+
+    .arena{
+      position:relative;
+      height:480px;
+      border-radius:22px;
+      overflow:hidden;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255,255,255,.12), transparent 45%),
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border:1px solid rgba(255,255,255,.15);
+      box-shadow: inset 0 0 20px rgba(255,255,255,.05);
+      user-select:none;
+      touch-action:manipulation;
+    }
+
+    .arena::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(to bottom, transparent 0%, transparent 80%, rgba(255,255,255,.03) 100%);
+      pointer-events:none;
+    }
+
+    .combo{
+      text-align:center;
+      margin-top:14px;
+      font-weight:800;
+      color:#fef3c7;
+      min-height:24px;
+    }
+
+    .final{
+      margin-top:12px;
+      background:rgba(255,255,255,.14);
+      border:1px solid rgba(255,255,255,.16);
+      border-radius:18px;
+      padding:14px;
+      text-align:center;
+      line-height:1.5;
+      display:none;
+    }
+    .final.show{display:block}
+
+    .card{
+      position:absolute;
+      width:84px;
+      height:120px;
+      border-radius:10px;
+      box-shadow:0 12px 24px rgba(0,0,0,.26);
+      cursor:pointer;
+      overflow:hidden;
+      transform-origin:center center;
+    }
+
+    .card.good{
+      background:
+        linear-gradient(180deg, #fffef8, #ffffff 65%, #fff9e9);
+      border:3px solid #f5c542;
+      color:#111827;
+    }
+
+    .card.good .inner{
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      padding:8px;
+      gap:6px;
+      font-weight:900;
+    }
+
+    .spark{
+      font-size:1.45rem;
+      line-height:1;
+    }
+
+    .lincoln{
+      font-size:.92rem;
+      letter-spacing:.5px;
+    }
+
+    .vote{
+      font-size:.68rem;
+      color:#374151;
+    }
+
+    .playing-card{
+      background:#ffffff;
+      border:2px solid #e5e7eb;
+      color:#111827;
+    }
+
+    .playing-card .corner{
+      position:absolute;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      line-height:.95;
+      font-weight:800;
+      font-size:14px;
+    }
+
+    .playing-card .tl{top:6px; left:7px;}
+    .playing-card .br{bottom:6px; right:7px; transform:rotate(180deg);}
+
+    .playing-card .center{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:2rem;
+      font-weight:800;
+    }
+
+    .red-suit{color:#c81e1e}
+    .black-suit{color:#111827}
+
+    .back-style{
+      background:
+        radial-gradient(circle at center, rgba(255,255,255,.22) 2px, transparent 3px) 0 0/16px 16px,
+        linear-gradient(135deg, #1e40af, #2563eb 45%, #1d4ed8 55%, #1e40af);
+      border:3px solid white;
+    }
+
+    .back-style::before{
+      content:"";
+      position:absolute;
+      inset:7px;
+      border:2px solid rgba(255,255,255,.9);
+      border-radius:7px;
+    }
+
+    .back-style::after{
+      content:"♠";
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:rgba(255,255,255,.88);
+      font-size:2rem;
+      text-shadow:0 0 10px rgba(255,255,255,.2);
+    }
+
+    .burst{
+      position:absolute;
+      pointer-events:none;
+      font-size:1.3rem;
+      animation:burst .45s ease-out forwards;
+    }
+
+    @keyframes burst{
+      0%{opacity:1; transform:translateY(0) scale(.8)}
+      100%{opacity:0; transform:translateY(-26px) scale(1.4)}
+    }
+
+
+    @media (max-width:620px){
+      body{
+        overflow-x:hidden;
+      }
+
+      .app{
+        padding:10px 8px 18px;
+      }
+
+      .header{
+        padding:6px 4px 10px;
+      }
+
+      h1{
+        font-size:1.7rem;
+      }
+
+      .bolt{
+        margin:0 6px;
+      }
+
+      .sub{
+        font-size:.95rem;
+        padding:0 4px;
+      }
+
+      .panel{
+        padding:12px;
+        border-radius:18px;
+      }
+
+      .bar{
+        flex-direction:column;
+        align-items:stretch;
+      }
+
+      .stats{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:8px;
+        width:100%;
+      }
+
+      .stat-pill{
+        text-align:center;
+        padding:10px 8px;
+        font-size:.95rem;
+      }
+
+      .buttons{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:8px;
+        width:100%;
+      }
+
+      button{
+        width:100%;
+        padding:12px 10px;
+        font-size:.95rem;
+      }
+
+      .arena{
+        height:62vh;
+        min-height:420px;
+        max-height:620px;
+        border-radius:18px;
+      }
+
+      .card{
+        width:72px;
+        height:104px;
+      }
+
+      .playing-card .corner{
+        font-size:12px;
+      }
+
+      .playing-card .center{
+        font-size:1.7rem;
+      }
+
+      .combo{
+        font-size:1rem;
+      }
+
+      .final{
+        font-size:.98rem;
+      }
+    }
+
+    @media (max-width:400px){
+      h1{
+        font-size:1.5rem;
+      }
+
+      .stats{
+        grid-template-columns:1fr;
+      }
+
+      .buttons{
+        grid-template-columns:1fr;
+      }
+
+      .arena{
+        height:60vh;
+        min-height:380px;
+      }
+
+      .card{
+        width:66px;
+        height:96px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1><span class="bolt">⚡</span>Card Tap Challenge<span class="bolt">⚡</span></h1>
+      <div class="sub">
+        Tap only the <strong>Lincoln</strong> cards. Play Classic Mode with a timer or Survival Mode until you miss too many Lincoln cards.
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="bar">
+        <div class="stats">
+          <div class="stat-pill">Score: <span id="score">0</span></div>
+          <div class="stat-pill"><span id="timeLabel">Time</span>: <span id="time">25</span></div>
+          <div class="stat-pill">Best Combo: <span id="bestCombo">0</span></div>
+          <div class="stat-pill">Level: <span id="level">1</span></div>
+          <div class="stat-pill">Misses Left: <span id="misses">3</span></div>
+        </div>
+        <div class="buttons">
+          <button class="primary" id="startBtn">Classic Mode</button>
+          <button class="primary" id="survivalBtn">Survival Mode</button>
+          <button class="secondary" id="demoBtn">Demo Cards</button>
+          <button class="danger" id="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="notice" id="notice">Ready to play? Tap Start Game.</div>
+      <div class="arena" id="arena"></div>
+      <div class="combo" id="comboText"></div>
+
+      <div class="final" id="finalBox">
+        <div style="margin-top:10px;"><button id="shareBtn">Share Score</button></div>
+        <div id="finalMessage"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const arena = document.getElementById("arena");
+const scoreEl = document.getElementById("score");
+const timeEl = document.getElementById("time");
+const timeLabelEl = document.getElementById("timeLabel");
+const bestComboEl = document.getElementById("bestCombo");
+const levelEl = document.getElementById("level");
+const missesEl = document.getElementById("misses");
+const noticeEl = document.getElementById("notice");
+const comboText = document.getElementById("comboText");
+const finalBox = document.getElementById("finalBox");
+const finalMessage = document.getElementById("finalMessage");
+const startBtn = document.getElementById("startBtn");
+const survivalBtn = document.getElementById("survivalBtn");
+const resetBtn = document.getElementById("resetBtn");
+const demoBtn = document.getElementById("demoBtn");
+
+let score = 0;
+let time = 25;
+let running = false;
+let spawnInterval = null;
+let timerInterval = null;
+let combo = 0;
+let bestCombo = 0;
+let activeCards = new Set();
+let spawnRate = 520;
+let fallBase = 2.0;
+let fallBoost = 0;
+let difficultyLevel = 1;
+let gameMode = "classic";
+let missesLeft = 3;
+let survivedSeconds = 0;
+
+const suits = ["♠","♥","♦","♣"];
+const ranks = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+
+function randomSuit(){ return suits[Math.floor(Math.random() * suits.length)]; }
+function randomRank(){ return ranks[Math.floor(Math.random() * ranks.length)]; }
+
+function makePlayingCardFace(){
+  const suit = randomSuit();
+  const rank = randomRank();
+  const red = suit === "♥" || suit === "♦";
+  const suitClass = red ? "red-suit" : "black-suit";
+  return `
+    <div class="corner tl ${suitClass}">
+      <div>${rank}</div>
+      <div>${suit}</div>
+    </div>
+    <div class="center ${suitClass}">${suit}</div>
+    <div class="corner br ${suitClass}">
+      <div>${rank}</div>
+      <div>${suit}</div>
+    </div>
+  `;
+}
+
+function updateStats(){
+  scoreEl.textContent = score;
+  timeEl.textContent = gameMode === "classic" ? time : survivedSeconds;
+  bestComboEl.textContent = bestCombo;
+  levelEl.textContent = difficultyLevel;
+  missesEl.textContent = missesLeft;
+  comboText.textContent = combo >= 2 ? `Combo x${combo}!` : "";
+}
+
+function setNotice(text){
+  noticeEl.textContent = text;
+}
+
+function createBurst(x, y, text){
+  const b = document.createElement("div");
+  b.className = "burst";
+  b.textContent = text;
+  b.style.left = x + "px";
+  b.style.top = y + "px";
+  arena.appendChild(b);
+  setTimeout(() => b.remove(), 450);
+}
+
+function clearCards(){
+  activeCards.forEach(card => {
+    if (card && card.parentNode) card.remove();
+  });
+  activeCards.clear();
+}
+
+function endGame(){
+  running = false;
+  clearInterval(spawnInterval);
+  clearInterval(timerInterval);
+  spawnInterval = null;
+  timerInterval = null;
+
+  const slogans = [
+    "Shuffle things up — Vote for Lincoln",
+    "Vote for Lincoln — he's all aces",
+    "No tricks here — vote for Lincoln Parker",
+    "Play your hand right — vote for Lincoln",
+    "Vote for Lincoln and watch magic happen"
+  ];
+  const slogan = slogans[Math.floor(Math.random() * slogans.length)];
+
+  finalBox.classList.add("show");
+  let grade = "Nice run!";
+  if(score >= 18) grade = "Amazing reflexes!";
+  else if(score >= 12) grade = "Great job!";
+  else if(score >= 7) grade = "Good game!";
+
+  if(gameMode === "survival"){
+    if(survivedSeconds >= 30) grade = "Incredible survival run!";
+    else if(survivedSeconds >= 20) grade = "Excellent survival skills!";
+    else if(survivedSeconds >= 10) grade = "Solid survival run!";
+    finalMessage.innerHTML = `
+      <strong>${grade}</strong><br>
+      You lasted <strong>${survivedSeconds}</strong> second${survivedSeconds === 1 ? "" : "s"} and found Lincoln <strong>${score}</strong> time${score === 1 ? "" : "s"} with a best combo of <strong>${bestCombo}</strong>.<br>
+      <strong>Vote Lincoln Parker!</strong><br><br>
+      <em>${slogan}</em>
+    `;
+  } else {
+    finalMessage.innerHTML = `
+      <strong>${grade}</strong><br>
+      You found Lincoln <strong>${score}</strong> time${score === 1 ? "" : "s"} with a best combo of <strong>${bestCombo}</strong>.<br>
+      <strong>Vote Lincoln Parker!</strong><br><br>
+      <em>${slogan}</em>
+    `;
+  }
+  setNotice("Game over! Check your final score below.");
+}
+
+function removeCard(card){
+  if(activeCards.has(card)) activeCards.delete(card);
+  if(card && card.parentNode) card.remove();
+}
+
+function spawnCard(forceDemo=false){
+  if(!running && !forceDemo) return;
+
+  const good = Math.random() < 0.42;
+  const card = document.createElement("div");
+  const rotation = (Math.random() * 18) - 9;
+  const speed = fallBase + fallBoost + Math.random() * 2.6;
+  let y = -130;
+  let alive = true;
+
+  card.className = `card ${good ? "good" : (Math.random() < 0.5 ? "playing-card" : "back-style")}`;
+  card.style.left = Math.max(0, Math.random() * (arena.clientWidth - 90)) + "px";
+  card.style.top = y + "px";
+  card.style.transform = `rotate(${rotation}deg)`;
+
+  if(good){
+    card.innerHTML = `
+      <div class="inner">
+        <div class="spark">⚡</div>
+        <div class="lincoln">LINCOLN</div>
+        <div class="vote">Tap me!</div>
+      </div>
+    `;
+  } else if(card.classList.contains("playing-card")){
+    card.innerHTML = makePlayingCardFace();
+  }
+
+  arena.appendChild(card);
+  activeCards.add(card);
+
+  card.addEventListener("click", (e) => {
+    if(!alive) return;
+    alive = false;
+    const rect = arena.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y2 = e.clientY - rect.top;
+
+    if(good){
+      combo += 1;
+      bestCombo = Math.max(bestCombo, combo);
+      score += 1 + Math.min(combo - 1, 2);
+      setNotice(combo >= 3 ? "Hot streak! Lincoln keeps showing up." : "Nice! You found Lincoln.");
+      createBurst(x, y2, "⚡");
+    } else {
+      combo = 0;
+      score = Math.max(0, score - 1);
+      setNotice("Oops — that was a decoy card.");
+      createBurst(x, y2, "✖");
+    }
+
+    updateStats();
+    removeCard(card);
+  });
+
+  function fall(){
+    if(!alive) return;
+    if(!running && !forceDemo){
+      removeCard(card);
+      return;
+    }
+    y += speed;
+    card.style.top = y + "px";
+    if(y < arena.clientHeight + 10){
+      requestAnimationFrame(fall);
+    } else {
+      alive = false;
+      if(good && running){
+        combo = 0;
+        if(gameMode === "survival"){
+          missesLeft -= 1;
+          setNotice(missesLeft > 0 ? `A Lincoln card slipped by! ${missesLeft} misses left.` : "No misses left!");
+          updateStats();
+          if(missesLeft <= 0){
+            endGame();
+          }
+        } else {
+          setNotice("A Lincoln card slipped by!");
+          updateStats();
+        }
+      }
+      removeCard(card);
+    }
+  }
+  requestAnimationFrame(fall);
+}
+
+
+function restartSpawner(){
+  if (spawnInterval) clearInterval(spawnInterval);
+  spawnInterval = setInterval(() => spawnCard(false), spawnRate);
+}
+
+function maybeIncreaseDifficulty(){
+  const elapsed = gameMode === "classic" ? (25 - time) : survivedSeconds;
+  const newLevel = 1 + Math.floor(elapsed / 5);
+  if (newLevel > difficultyLevel){
+    difficultyLevel = newLevel;
+    spawnRate = Math.max(220, 520 - (difficultyLevel - 1) * 45);
+    fallBoost = Math.min(3.6, (difficultyLevel - 1) * 0.45);
+    restartSpawner();
+    setNotice(`Level ${difficultyLevel}! Cards are falling faster now.`);
+    updateStats();
+  }
+}
+
+function startGame(mode = "classic"){
+  resetGame();
+  running = true;
+  gameMode = mode;
+  finalBox.classList.remove("show");
+  spawnRate = 520;
+  fallBase = 2.0;
+  fallBoost = 0;
+  difficultyLevel = 1;
+  missesLeft = 3;
+  survivedSeconds = 0;
+  timeLabelEl.textContent = gameMode === "classic" ? "Time" : "Survived";
+  setNotice(gameMode === "classic"
+    ? "Classic Mode: tap only the Lincoln cards. Ignore the playing cards!"
+    : "Survival Mode: you only get 3 misses. How long can you last?");
+  updateStats();
+  restartSpawner();
+  timerInterval = setInterval(() => {
+    if(gameMode === "classic"){
+      time -= 1;
+      maybeIncreaseDifficulty();
+      updateStats();
+      if(time <= 0){
+        endGame();
+      }
+    } else {
+      survivedSeconds += 1;
+      maybeIncreaseDifficulty();
+      updateStats();
+    }
+  }, 1000);
+}
+
+function resetGame(){
+  running = false;
+  clearInterval(spawnInterval);
+  clearInterval(timerInterval);
+  spawnInterval = null;
+  timerInterval = null;
+  clearCards();
+  score = 0;
+  time = 25;
+  combo = 0;
+  bestCombo = 0;
+  spawnRate = 520;
+  fallBase = 2.0;
+  fallBoost = 0;
+  difficultyLevel = 1;
+  missesLeft = 3;
+  survivedSeconds = 0;
+  gameMode = "classic";
+  timeLabelEl.textContent = "Time";
+  updateStats();
+  finalBox.classList.remove("show");
+  setNotice("Ready to play? Choose Classic Mode or Survival Mode.");
+}
+
+function demoCards(){
+  if(running) return;
+  clearCards();
+  finalBox.classList.remove("show");
+  setNotice("Preview mode: here are the upgraded cards.");
+  const positions = [0.08, 0.28, 0.48, 0.68, 0.84];
+  positions.forEach((leftRatio, i) => {
+    const card = document.createElement("div");
+    if(i === 2){
+      card.className = "card good";
+      card.innerHTML = `
+        <div class="inner">
+          <div class="spark">⚡</div>
+          <div class="lincoln">LINCOLN</div>
+          <div class="vote">Tap me!</div>
+        </div>
+      `;
+    } else if(i % 2 === 0){
+      card.className = "card playing-card";
+      card.innerHTML = makePlayingCardFace();
+    } else {
+      card.className = "card back-style";
+    }
+    const cardWidth = window.innerWidth <= 400 ? 66 : (window.innerWidth <= 620 ? 72 : 84);
+    card.style.left = Math.min(arena.clientWidth * leftRatio, arena.clientWidth - cardWidth - 4) + "px";
+    card.style.top = (window.innerWidth <= 620 ? 80 : 100) + (i % 2) * 34 + "px";
+    card.style.transform = `rotate(${(-8 + i * 4)}deg)`;
+    arena.appendChild(card);
+    activeCards.add(card);
+  });
+}
+
+startBtn.onclick = () => startGame("classic");
+survivalBtn.onclick = () => startGame("survival");
+resetBtn.onclick = resetGame;
+demoBtn.onclick = demoCards;
+
+resetGame();
+
+const shareBtn = document.getElementById("shareBtn");
+
+function shareScore(){
+  const text = `I just scored ${score} in Card Tap Challenge! 🎩 Can you beat me? Vote Lincoln Parker!`;
+  if(navigator.share){
+    navigator.share({ text });
+  } else {
+    navigator.clipboard.writeText(text);
+    alert("Score copied! Paste it to share with friends.");
+  }
+}
+
+if(shareBtn){
+  shareBtn.onclick = shareScore;
+}
+
+</script>
+</body>
+</html>
